@@ -34,3 +34,9 @@ if update_manifest.exists():
         assert z.testzip() is None
         z.extractall(target)
 print('Verified and extracted independent static website and latest update')
+
+# Independent interactive mini-sites, copied after the archive overlays.
+import shutil
+public = base / 'public'
+if public.exists():
+    shutil.copytree(public, target, dirs_exist_ok=True)
