@@ -26,7 +26,7 @@ class PixelCoat {
       t.mx*=Math.exp(-dt*1.3);t.my*=Math.exp(-dt*1.3);
       for(let s=0;s<3;s++){const d=dt/3;t.vx+=((t.mx-t.dx)*95-t.vx*16)*d;t.vy+=((t.my-t.dy)*95-t.vy*16)*d;t.dx+=t.vx*d;t.dy+=t.vy*d;}
       const len=Math.hypot(t.dx,t.dy);if(len>4.5){t.dx*=4.5/len;t.dy*=4.5/len;}
-      const bx=cx+t.x*2,by=cy+t.y*2+(offsets[t.x]||0),ex=t.rx+t.dx,ey=t.ry+t.dy;
+      if(len<.16)continue;const bx=cx+t.x*2,by=cy+t.y*2+(offsets[t.x]||0),ex=t.rx+t.dx,ey=t.ry+t.dy;
       // Short overlapping pixel clusters, not thin realistic hairs.
       for(let n=0;n<3;n++){const f=n/3;ctx.fillStyle=n===0?t.shade:t.light;
         ctx.fillRect(bx+Math.round(ex*f)*2,by+Math.round(ey*f)*2,2,2);}
