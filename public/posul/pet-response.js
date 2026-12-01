@@ -4,7 +4,7 @@
 class PetResponse {
  constructor(){this.soft=0;this.velocity=0;this.affection=0;this.recent=0;this.down=false;this.age=0;this.travel=0;this.mode='idle';}
  start(){this.down=true;this.age=0;this.travel=0;this.recent=.22;}
- stroke(distance){if(!Number.isFinite(distance))return;this.travel+=distance;this.recent=.8;this.affection=Math.min(1,this.affection+distance*.012);this.age=0;}
+ stroke(distance){if(!Number.isFinite(distance))return;this.travel+=distance;this.recent=1.4;this.affection=Math.min(1,this.affection+distance*.028);this.age=0;}
  release(){if(this.down&&this.age<.22&&this.travel<6){this.recent=1.2;this.affection=Math.min(1,this.affection+.25)}this.down=false;this.age=0;}
  reset(){this.soft=0;this.velocity=0;this.affection=0;this.recent=0;this.down=false;this.age=0;this.mode='idle';}
  tick(dt){dt=Math.max(0,Math.min(.05,dt||0));this.age+=this.down?dt:0;this.recent=Math.max(0,this.recent-dt);this.affection=Math.max(0,this.affection-dt*.16);

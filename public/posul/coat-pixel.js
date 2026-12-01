@@ -12,14 +12,14 @@ class PixelCoat {
    4:[[-1,0,0],[0,0,0],[1,0,0],[2,0,0],[0,-1,1],[1,-1,1]]};
  }
  comb(x,y,dx,dy){const len=Math.hypot(dx,dy);if(len<.04)return;const dir=(Math.round(Math.atan2(dy,dx)/(Math.PI/4))+8)%8;
-  for(const t of this.tufts){const a=Math.max(0,Math.min(1,((t.x-(x-dx))*dx+(t.y-(y-dy))*dy)/(len*len))),px=x-dx+dx*a,py=y-dy+dy*a;if((t.x-px)**2+(t.y-py)**2<64){t.dir=dir;t.age=0;t.pressed=false;}}
+  for(const t of this.tufts){const a=Math.max(0,Math.min(1,((t.x-(x-dx))*dx+(t.y-(y-dy))*dy)/(len*len))),px=x-dx+dx*a,py=y-dy+dy*a;if((t.x-px)**2+(t.y-py)**2<144){t.dir=dir;t.age=0;t.pressed=false;}}
  }
  press(x,y){for(const t of this.tufts)if((t.x-x)**2+(t.y-y)**2<45){t.age=0;t.pressed=true;}}
  reset(){for(const t of this.tufts){t.age=1.25;t.pressed=false;}}
  surface(source,dt){
   this.ctx.clearRect(0,0,this.w,this.h);this.ctx.drawImage(source,0,0);
-  for(const t of this.tufts){t.age+=dt;t.frame=t.age>1.9?0:t.age>1.65?1:t.age>1.4?3:t.age>1.2?1:t.pressed?4:t.age<.1?1:2;if(!t.frame)continue;
-   for(const [a,b,light] of this.frames[t.frame]){let u=a,v=b;const q=Math.floor(t.dir/2);if(t.dir%2){u=a-b;v=a+b;u=Math.round(u*.7);v=Math.round(v*.7);}for(let k=0;k<q;k++){const old=u;u=-v;v=old;}const x=t.x+u,y=t.y+v;if(x<0||y<0||x>=this.w||y>=this.h||!this.safe[y*this.w+x])continue;const shade=light?15:-10;this.ctx.fillStyle=`rgb(${t.r+shade},${t.g+shade},${t.b+shade})`;this.ctx.fillRect(x,y,1,1);}
+  for(const t of this.tufts){t.age+=dt;t.frame=t.age>2.6?0:t.age>2.3?1:t.age>2.0?3:t.age>1.7?1:t.pressed?4:t.age<.1?1:2;if(!t.frame)continue;
+   for(const [a,b,light] of this.frames[t.frame]){let u=a,v=b;const q=Math.floor(t.dir/2);if(t.dir%2){u=a-b;v=a+b;u=Math.round(u*.7);v=Math.round(v*.7);}for(let k=0;k<q;k++){const old=u;u=-v;v=old;}const x=t.x+u,y=t.y+v;if(x<0||y<0||x>=this.w||y>=this.h||!this.safe[y*this.w+x])continue;const shade=light?23:-19;this.ctx.fillStyle=`rgb(${t.r+shade},${t.g+shade},${t.b+shade})`;this.ctx.fillRect(x,y,1,1);}
   }return this.canvas;
  }
  draw(){}
