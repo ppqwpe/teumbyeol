@@ -13,11 +13,11 @@ function hit(x,y){if(!ready)return false;const ix=Math.floor((x-cx)/2),iy=Math.f
 function updatePointer(e){const p=point(e);pointer.x=p.x;pointer.y=p.y;pointer.inside=true;return p}
 function stroke(x,y,dist,dx=0,dy=0){if(!hit(x,y))return false;window.petCare?.pet();coat.comb((x-cx)/2,(y-cy)/2,dx/2,dy/2);contactX=Math.max(0,Math.min(1,(x-cx)/(sw*2)));petting=Math.min(1,petting+Math.min(dist,12)*.065);energy=Math.min(1,energy+dist*.0009);total+=dist;hold=0;if(total-heartAt>140){heartAt=total;heart(x,y-12)}return true}
 canvas.addEventListener('pointerdown',e=>{if(pointer.id!==null)return;const p=updatePointer(e);if(!hit(p.x,p.y))return;auto=false;canvas.setPointerCapture(e.pointerId);pointer.id=e.pointerId;pointer.down=true;pointer.lastX=p.x;pointer.lastY=p.y;contactX=(p.x-cx)/(sw*2);petting=.5;hold=0;audioStart();e.preventDefault()});
-canvas.addEventListener('pointermove',e=>{if(pointer.id!==null&&e.pointerId!==pointer.id)return;const wasInside=pointer.inside,oldX=pointer.x,oldY=pointer.y,p=updatePointer(e);if(pointer.down||(e.pointerType==='mouse'&&wasInside&&hit(oldX,oldY))){const dist=Math.hypot(p.x-oldX,p.y-oldY);if(dist<35)stroke(p.x,p.y,dist,p.x-oldX,p.y-oldY);}pointer.lastX=p.x;pointer.lastY=p.y;});
+canvas.addEventListener('pointermove',e=>{if(pointer.id!==null&&e.pointerId!==pointer.id)return;const wasInside=pointer.inside,oldX=pointer.x,oldY=pointer.y,p=updatePointer(e);if(pointer.down||(e.pointerType==='mouse'&&wasInside&&hit(oldX,oldY))){const dist=Math.hypot(p.x-oldX,p.y-oldY);if(dist<180)stroke(p.x,p.y,dist,p.x-oldX,p.y-oldY);}pointer.lastX=p.x;pointer.lastY=p.y;});
 function release(e){if(e&&pointer.id!==null&&e.pointerId!==pointer.id)return;pointer.down=false;pointer.id=null;hold=0;auto=false;}
 canvas.addEventListener('pointerup',release);canvas.addEventListener('pointercancel',release);canvas.addEventListener('lostpointercapture',release);canvas.addEventListener('pointerleave',()=>{if(!pointer.down)pointer.inside=false});window.addEventListener('blur',()=>{release();pointer.inside=false});document.addEventListener('visibilitychange',()=>{if(document.hidden){release();if(purrGain)purrGain.gain.value=0}});
 function startAuto(){if(!ready)return;auto=true;autoPhase=0;audioStart();}
-document.querySelector('#pet').addEventListener('click',startAuto);
+document.querySelector('#pet').addEventListener('click',startAuto);document.querySelector('#groom').onclick=startAuto;document.querySelector('#smooth').onclick=()=>coat?.reset();
 canvas.addEventListener('keydown',e=>{if(e.code==='Space'){e.preventDefault();if(!e.repeat)startAuto()}});canvas.addEventListener('keyup',e=>{if(e.code==='Space'){e.preventDefault();auto=false;pointer.inside=false}});
 document.querySelector('#night').onclick=e=>{day=!day;document.body.classList.toggle('day',day);e.currentTarget.setAttribute('aria-pressed',String(!day));e.currentTarget.setAttribute('aria-label',day?'배경을 어둡게 바꾸기':'배경을 밝게 바꾸기');e.currentTarget.innerHTML=day?'낮빛 <span>☀</span>':'밤빛 <span>☾</span>'};
 document.querySelector('#sound').onclick=e=>{soundOn=!soundOn;audioStart();e.currentTarget.setAttribute('aria-pressed',String(soundOn));e.currentTarget.setAttribute('aria-label',soundOn?'골골 소리 끄기':'골골 소리 켜기');e.currentTarget.innerHTML=soundOn?'소리 켬 <span>♫</span>':'소리 끔 <span>♩</span>'};
@@ -36,17 +36,18 @@ if(care?.sleeping){energy=Math.max(energy,.4);ctx.fillStyle='#a5a2ba';ctx.fillRe
 if(auto){autoPhase+=dt;const phase=(autoPhase%1.7)/1.7;const px=cx+sw*2*(.18+phase*.57),py=cy+sh*2*.58;coat.comb((px-cx)/2,(py-cy)/2,dt*32,0);pointer.x=px;pointer.y=py;pointer.inside=true;contactX=.18+phase*.57;petting=1;energy=Math.min(1,energy+dt*.13);total+=dt*70;if(total-heartAt>140){heartAt=total;heart(px,py-20)}if(autoPhase>5.1){auto=false;pointer.inside=false;}}
 const touching=pointer.down&&hit(pointer.x,pointer.y);if(touching)hold+=dt;else hold=0;
 petting=Math.max(0,petting-dt*1.3);energy=Math.max(0,energy-dt*.012);
+if(touching)coat.press((pointer.x-cx)/2,(pointer.y-cy)/2,dt);const groomed=coat.surface(source,dt);
 const headTarget=(petting*(contactX<.45?1:.25)+(hold>.4?.55:0));headV+=(headTarget-head)*dt*45;headV*=Math.exp(-dt*9);head+=headV*dt;
 const pressTarget=touching?Math.min(hold*.7,1):0;pressV+=(pressTarget-press)*dt*55;pressV*=Math.exp(-dt*10);press+=pressV*dt;
 // Adjacent whole columns keep the fur, face and limbs joined. Every offset is on the same pixel grid.
-for(let x=0;x<sw;x++){const u=x/(sw-1),headWeight=1/(1+Math.exp((u-.43)*24)),back=Math.exp(-Math.pow((u-.61)/.22,2)),local=Math.exp(-Math.pow((u-contactX)/.16,2));const breath=Math.sin(t*(energy>.5?1.3:1.8))*.45;let dy=breath-head*2.2*headWeight-petting*2*back+press*2*local;const tail=Math.max(0,(u-.82)/.18);dy+=Math.sin(t*2.4)*tail*(.4+energy*1.1);const offset=Math.round(dy)*2;offsets[x]=offset;ctx.drawImage(source,x,0,1,sh,cx+x*2,cy+offset,2,sh*2);}
+for(let x=0;x<sw;x++){const u=x/(sw-1),headWeight=1/(1+Math.exp((u-.43)*24)),back=Math.exp(-Math.pow((u-.61)/.22,2)),local=Math.exp(-Math.pow((u-contactX)/.16,2));const breath=Math.sin(t*(energy>.5?1.3:1.8))*.45;let dy=breath-head*3.2*headWeight-petting*3.5*back+press*2*local;const tail=Math.max(0,(u-.82)/.18);dy+=Math.sin(t*2.4)*tail*(.4+energy*2.5+petting*2);const offset=Math.round(dy)*2;offsets[x]=offset;ctx.drawImage(groomed,x,0,1,sh,cx+x*2,cy+offset,2,sh*2);}
 coat.draw(ctx,dt,cx,cy,offsets);
 // Soft little dust puffs are outside the silhouette, never pasted over the face.
 if(energy>.45){ctx.fillStyle=day?'#a58da9':'#9d85aa';ctx.globalAlpha=.25+.15*Math.sin(t*2);ctx.fillRect(cx+sw*2+10,cy+sh*1.2,3,1);ctx.fillRect(cx+sw*2+15,cy+sh*1.2-4,1,2);ctx.globalAlpha=1}
 for(let i=hearts.length-1;i>=0;i--){const h=hearts[i];h.age+=dt;if(h.age>1.8){hearts.splice(i,1);continue}drawHeart(h.x+h.dx*h.age,h.y-h.age*18,Math.min(1,(1.8-h.age)*1.5))}
 if(pointer.inside)hand(pointer.x,pointer.y,touching||auto);
 const state=hold>1?'손에 기대는 중':petting>.3?(contactX<.42?'머리 쓰담, 골골골':'등 쓰담, 포슬포슬'):energy>.6?'완전히 편해졌어':energy>.2?'조금 더 가까워졌어':'느긋한 밤';if(state!==lastMood){mood.textContent=state;lastMood=state;}
-hint.textContent=energy>.65?'손길이 좋아서, 조금 더 머무는 밤.':'머리부터 등을 따라, 천천히 쓰다듬어 봐.';
+hint.textContent=touching&&hold>.4?'손바닥 아래 털이 눌려요. 놓으면 천천히 포슬포슬.':coat.state().active>15?'쓰다듬은 방향으로 털이 누웠어요. 반대로도 쓸어 봐.':'이마와 등을 쓸어 봐. 손길을 따라 털결이 바뀌어요.';
 if(purrGain){const volume=soundOn&&!document.hidden?(.012+energy*.08)*(petting>.1||hold>.3?1:.28):0;purrGain.gain.setTargetAtTime(volume,audio.currentTime,.12)}
 }
 requestAnimationFrame(render);
