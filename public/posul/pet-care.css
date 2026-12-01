@@ -6,3 +6,6 @@
 
 body:has(#scene) .stage{margin-top:-65px}.groom-tools{position:relative;z-index:2}@media(max-width:600px){body:has(#scene) .stage{margin-top:-30px}}
 body:has(#scene) .stage{width:min(100%,calc((100dvh - 340px)*1.5));max-height:none}body:has(#scene) #scene{max-height:none;height:auto;aspect-ratio:3/2}
+/* Keep the pet above the care panel on short screens, without hiding its paws. */
+body:has(#scene) .intro{padding-top:0}body:has(#scene) .eyebrow{display:none}body:has(#scene) h1{margin:8px 0 9px;font-size:23px}body:has(#scene) header{height:68px}body:has(#scene) .stage{margin-top:-40px;width:min(100%,calc((100dvh - 360px)*1.5))}body:has(#scene) .groom-tools{margin-top:9px}body:has(#scene) .pose-tools{margin:6px 0}body:has(#scene) #care{padding:12px 18px}body:has(#scene) #care-message{min-height:25px}body:has(#scene) .care-needs{margin-bottom:12px}
+@media(max-width:600px){body:has(#scene) header{height:54px}body:has(#scene) .stage{margin-top:-10px;width:min(100%,calc((100dvh - 360px)*1.5))}body:has(#scene) .intro p{font-size:11px}}
