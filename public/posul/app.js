@@ -37,11 +37,8 @@ if(auto){autoPhase+=dt;const phase=(autoPhase%1.7)/1.7;const px=cx+sw*2*(.18+pha
 const touching=pointer.down&&hit(pointer.x,pointer.y);if(touching)hold+=dt;else hold=0;
 petting=Math.max(0,petting-dt*1.3);energy=Math.max(0,energy-dt*.012);
 if(touching)coat.press((pointer.x-cx)/2,(pointer.y-cy)/2,dt);const groomed=coat.surface(source,dt);
-const headTarget=(petting*(contactX<.45?1:.25)+(hold>.4?.55:0));headV+=(headTarget-head)*dt*45;headV*=Math.exp(-dt*9);head+=headV*dt;
-const pressTarget=touching?Math.min(hold*.7,1):0;pressV+=(pressTarget-press)*dt*55;pressV*=Math.exp(-dt*10);press+=pressV*dt;
-// Adjacent whole columns keep the fur, face and limbs joined. Every offset is on the same pixel grid.
-for(let x=0;x<sw;x++){const u=x/(sw-1),headWeight=1/(1+Math.exp((u-.43)*24)),back=Math.exp(-Math.pow((u-.61)/.22,2)),local=Math.exp(-Math.pow((u-contactX)/.16,2));const breath=Math.sin(t*(energy>.5?1.3:1.8))*.45;let dy=breath-head*3.2*headWeight-petting*3.5*back+press*2*local;const tail=Math.max(0,(u-.82)/.18);dy+=Math.sin(t*2.4)*tail*(.4+energy*2.5+petting*2);const offset=Math.round(dy)*2;offsets[x]=offset;ctx.drawImage(groomed,x,0,1,sh,cx+x*2,cy+offset,2,sh*2);}
-coat.draw(ctx,dt,cx,cy,offsets);
+// One unwarped sprite, integer scale; only local pixel-frame stamps change.
+ctx.drawImage(groomed,cx,cy,sw*2,sh*2);
 // Soft little dust puffs are outside the silhouette, never pasted over the face.
 if(energy>.45){ctx.fillStyle=day?'#a58da9':'#9d85aa';ctx.globalAlpha=.25+.15*Math.sin(t*2);ctx.fillRect(cx+sw*2+10,cy+sh*1.2,3,1);ctx.fillRect(cx+sw*2+15,cy+sh*1.2-4,1,2);ctx.globalAlpha=1}
 for(let i=hearts.length-1;i>=0;i--){const h=hearts[i];h.age+=dt;if(h.age>1.8){hearts.splice(i,1);continue}drawHeart(h.x+h.dx*h.age,h.y-h.age*18,Math.min(1,(1.8-h.age)*1.5))}
