@@ -19,7 +19,7 @@ class PixelParts {
  let isTail=x>=101&&y<65,isTuft=x>=20&&x<=62&&y<33;
  if(!isTail&&!(isTuft&&y<25))base.data.set(d.data.subarray(k,k+4),k);
  if(isTuft)tuft.data.set(d.data.subarray(k,k+4),k);
- if(x>=105&&y<40)tip.data.set(d.data.subarray(k,k+4),k);
+ if(x>=103&&y<46)tip.data.set(d.data.subarray(k,k+4),k);
  }
  const unit=(data,x,y)=>{const c=document.createElement('canvas');c.width=W;c.height=H;c.getContext('2d').putImageData(data,0,0);g.drawImage(c,P+x,P+y);};
  // Tail stalk is a connected chain of square cells, behind the immutable tip and body.
