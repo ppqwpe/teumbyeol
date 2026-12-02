@@ -7,8 +7,8 @@ class FrogFront {
  row(d,y){let lo=128,hi=-1;for(let x=0;x<128;x++)if(d[(y*128+x)*4+3]>128){lo=Math.min(lo,x);hi=x}return{lo,hi,c:(lo+hi)/2,r:Math.max(.5,(hi-lo+1)/2)};}
  build(d,side,back){let b=this.bounds(d),sb=this.bounds(side),bb=this.bounds(back),rows=[];for(let j=0;j<96;j++){let u=j/95,y=Math.round(b.top+u*(b.height-1)),sy=Math.round(sb.top+u*(sb.height-1)),by=Math.round(bb.top+u*(bb.height-1)),f=this.row(d,y),s=this.row(side,sy),bk=this.row(back,by);let points=[];
  for(let k=0;k<256;k++){let a=k*Math.PI*2/256,sn=Math.sin(a),cs=Math.cos(a),x=f.c+f.r*cs,z=s.r*sn*.88,ix=Math.max(f.lo,Math.min(f.hi,Math.round(x))),valid=d[(y*128+ix)*4+3]>128;let data=d,tx=ix,ty=y;
- if(sn<0){data=back;tx=Math.round(bk.c+bk.r*cs);ty=by}
- tx=Math.max(0,Math.min(127,tx));let q=(ty*128+tx)*4;let color=data[q+3]>128?[data[q],data[q+1],data[q+2]]:[216,220,190];points.push({x:x-64,y:y-52,z,color,valid});}
+ if(sn<0){data=back;tx=Math.round(bk.c+bk.r*cs);ty=by}if(Math.abs(sn)<.55){data=side;tx=Math.round(s.c-s.r*sn);ty=sy;}
+ tx=Math.max(0,Math.min(127,tx));let q=(ty*128+tx)*4;let color=data[q+3]>128?[data[q],data[q+1],data[q+2]]:[216,220,190];if(Math.abs(sn)<.55&&(color[0]<145||color[0]-color[1]>12))color=[221,223,195];points.push({x:x-64,y:y-52,z,color,valid});}
  rows.push(points);}return rows;}
  async load(){for(let i=0;i<6;i++)this.frames.push(await this.image('puff'+i+'.png'));const side=await this.image('turn2.png'),back=await this.image('turn4.png');for(let d of this.frames)this.models.push(this.build(d,side,back));this.ready=true;}
  begin(){this.reaction={kind:'touch',held:true,travel:0,at:performance.now()};}rub(dx,dy){this.reaction.travel+=Math.hypot(dx,dy);this.reaction.kind='rub';}end(){this.reaction.held=false;this.reaction.kind='settle';this.reaction.at=performance.now();}
