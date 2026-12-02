@@ -34,7 +34,7 @@ if(care?.blink||responsePose.lid){for(const eye of eyes){const ys=eye.map(p=>p[1
 if(care?.action==='play'){energy=Math.max(.65,energy);head=Math.max(head,.25);const tx=cx+20+Math.sin(t*2)*32,ty=cy+sh*2+14;ctx.fillStyle='#d4bf8c';ctx.fillRect(Math.round(tx),Math.round(ty),8,4);ctx.fillRect(Math.round(tx)+2,Math.round(ty)-2,4,8)}
 if(care?.action==='feed'){ctx.fillStyle='#c8b096';ctx.fillRect(cx+38,cy+sh*2+8,28,5);ctx.fillStyle='#d6c696';for(let k=0;k<3;k++)ctx.fillRect(cx+42+k*7,cy+sh*2+3+(Math.floor(t*4)%2),4,4);head=Math.sin(t*8)*.35+.5}
 if(care?.sleeping){energy=Math.max(energy,.4);ctx.fillStyle='#a5a2ba';ctx.fillRect(cx+20,cy-8+Math.round(Math.sin(t)*3),5,2)}
-if(auto){autoPhase+=dt;const phase=(autoPhase%1.7)/1.7;const px=cx+sw*2*(.18+phase*.57),py=cy+sh*2*.58;response.stroke(dt*24);gesture.stroke(dt*32,0,(px-cx)/2,(py-cy)/2);coat.comb((px-cx)/2,(py-cy)/2,dt*32,0);pointer.x=px;pointer.y=py;pointer.inside=true;contactX=.18+phase*.57;petting=1;energy=Math.min(1,energy+dt*.13);total+=dt*70;if(total-heartAt>140){heartAt=total;heart(px,py-20)}if(autoPhase>5.1){auto=false;pointer.inside=false;}}
+if(auto){autoPhase+=dt;const phase=(autoPhase%1.7)/1.7;const px=cx+sw*2*(.20+phase*.27),py=cy+sh*2*.24;response.stroke(dt*24);gesture.stroke(dt*32,0,(px-cx)/2,(py-cy)/2);coat.comb((px-cx)/2,(py-cy)/2,dt*32,0);pointer.x=px;pointer.y=py;pointer.inside=true;contactX=.18+phase*.57;petting=1;energy=Math.min(1,energy+dt*.13);total+=dt*70;if(total-heartAt>140){heartAt=total;heart(px,py-20)}if(autoPhase>5.1){auto=false;pointer.inside=false;}}
 const touching=pointer.down&&hit(pointer.x,pointer.y);if(touching)hold+=dt;else hold=0;
 petting=Math.max(0,petting-dt*1.3);energy=Math.max(0,energy-dt*.012);
 if(touching&&responsePose.mode==='press')coat.press((pointer.x-cx)/2,(pointer.y-cy)/2,dt);const groomed=coat.surface(source,dt);
@@ -45,12 +45,14 @@ if(energy>.45){ctx.fillStyle=day?'#a58da9':'#9d85aa';ctx.globalAlpha=.25+.15*Mat
 for(let i=hearts.length-1;i>=0;i--){const h=hearts[i];h.age+=dt;if(h.age>1.8){hearts.splice(i,1);continue}drawHeart(h.x+h.dx*h.age,h.y-h.age*18,Math.min(1,(1.8-h.age)*1.5))}
 if(pointer.inside)hand(pointer.x,pointer.y,touching||auto);
 const state=responsePose.mode==='press'?'살짝 눌려서, 말랑':responsePose.mode==='settle'?'띠용, 다시 포슬포슬':hold>1?'손에 기대는 중':petting>.3?(contactX<.42?'머리 쓰담, 골골골':'등 쓰담, 포슬포슬'):energy>.6?'완전히 편해졌어':energy>.2?'조금 더 가까워졌어':'느긋한 밤';if(state!==lastMood){mood.textContent=state;lastMood=state;}
-hint.textContent=touching&&hold>.4?'손바닥 아래 털이 눌려요. 놓으면 천천히 포슬포슬.':coat.state().active>15?'쓰다듬은 방향으로 털이 누웠어요. 반대로도 쓸어 봐.':'머리를 복복해 봐. 기대고 쉬는 자세로 반응해요.';
+hint.textContent=touching&&hold>.4?'손바닥 아래 털이 눌려요. 놓으면 천천히 포슬포슬.':coat.state().active>15?'쓰다듬은 방향으로 털이 누웠어요. 반대로도 쓸어 봐.':'머리털은 좌우로 복복, 꼬리는 위아래로 쓸어 봐.';
 if(purrGain){const volume=soundOn&&!document.hidden?(.012+energy*.08)*(petting>.1||hold>.3?1:.28):0;purrGain.gain.setTargetAtTime(volume,audio.currentTime,.12)}
 }
 document.querySelectorAll('[data-pose]').forEach(b=>b.onclick=()=>{gesture?.setPose(b.dataset.pose);});window.addEventListener('petcareaction',e=>{if(e.detail==='sleep')gesture?.setPose('loaf');if(e.detail==='wake')gesture?.setPose('stretch');});
+let demoDirection=1;document.querySelector('#tail-demo').onclick=()=>{gesture.setPose('pet');gesture.parts.preview('tail',demoDirection);demoDirection*=-1;};
 requestAnimationFrame(render);
 // Read-only diagnostics for checking touch, release and asset loading.
 window.posulStatus=()=>({ready,sw,sh,energy,total,petting,holding:pointer.down,auto,soundOn,audioState:audio?.state||'not-started',hearts:hearts.length,coat:coat?.state(),body:body?.state(),response:response.state(),gesture:gesture?.state(),eyeStage:responsePose.lid,eyePixels:eyes.map(e=>e.length)});
+addEventListener('message',e=>{if(e.origin===location.origin&&e.data?.type==='pet-visibility'){if(!e.data.active){audio?.suspend();auto=false;pointer.down=false;gesture?.release()}else if(soundOn)audio?.resume()}});
 })();
 

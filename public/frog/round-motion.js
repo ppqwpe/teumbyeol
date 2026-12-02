@@ -30,3 +30,5 @@ window.roundDebug={state:()=>({ready,frontReady:front.ready,frontView:mode==='to
 
 
 
+
+addEventListener('message',e=>{if(e.origin===location.origin&&e.data?.type==='pet-visibility'){if(!e.data.active){cancelHands();ac?.suspend()}else if(sound)ac?.resume()}});

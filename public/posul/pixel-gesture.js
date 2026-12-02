@@ -11,6 +11,6 @@ class PixelGesture {
  sourcePoint(x,y){return{x:Math.floor(x),y:Math.floor(y)};}
  contains(x,y){let ix=Math.floor(x+this.padX),iy=Math.floor(y+this.pad);if(ix<0||iy<0||ix>=this.canvas.width||iy>=this.canvas.height)return false;return this.ctx.getImageData(ix,iy,1,1).data[3]>90;}
  surface(source){this.ctx.clearRect(0,0,this.canvas.width,this.canvas.height);this.ctx.imageSmoothingEnabled=false;if(this.frame>=0)this.ctx.drawImage(this.frames[this.frame],this.padX,0);else this.ctx.drawImage(this.parts.surface(source),0,this.pad-this.parts.pad);return this.canvas;}
- state(){return{pose:this.pose,frame:this.frame,ready:this.ready,held:this.held,render:'authored-pixel-frames',deformation:false,parts:{tail:this.parts.tail,tuft:this.parts.tuft,active:this.parts.active||null},follow:{...this.follow},error:this.error||null};}
+ state(){return{pose:this.pose,frame:this.frame,ready:this.ready,held:this.held,render:'authored-pixel-frames',deformation:false,parts:{...this.parts.state(),active:this.parts.active||null},follow:{...this.follow},error:this.error||null};}
 }
 window.PixelGesture=PixelGesture;
