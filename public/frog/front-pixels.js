@@ -17,9 +17,9 @@ class FrogFront {
  let a=0,b=4,mix=Math.max(0,this.soft);if(this.inflation>.015){let t=this.inflation*3;a=Math.min(2,Math.floor(t));b=a+1;mix=t-a;}
  const A=this.models[a],B=this.models[b],colorModel=mix<.5?A:B,c=Math.cos(angle),s=Math.sin(angle),out=this.out.data;out.fill(0);this.depth.fill(-Infinity);
  const put=(x,y,z,col)=>{if(x<0||y<0||x>=192||y>=144)return;let n=y*192+x;if(z<this.depth[n])return;this.depth[n]=z;let q=n*4;out[q]=col[0];out[q+1]=col[1];out[q+2]=col[2];out[q+3]=255;};
- for(let j=0;j<96;j++){for(let k=0;k<256;k++){let p=A[j][k],q=B[j][k],material=colorModel[j][k];if(!material.valid)continue;let x=p.x+(q.x-p.x)*mix,y=p.y+(q.y-p.y)*mix,z=p.z+(q.z-p.z)*mix;
+ for(let j=0;j<96;j++){let previous=null;for(let kk=0;kk<=256;kk++){let k=kk%256,p=A[j][k],q=B[j][k],material=colorModel[j][k];if(!material.valid){previous=null;continue;}let x=p.x+(q.x-p.x)*mix,y=p.y+(q.y-p.y)*mix,z=p.z+(q.z-p.z)*mix;
  // Pressure changes the layer contours, never the pixel dimensions.
- let puff=this.inflation;z*=1+puff*.16+Math.max(0,this.soft)*.12;let bounce=this.soft<0?-this.soft:0;y-=bounce*8;let X=Math.round(96+x*c+z*s),Y=Math.round(76+y),Z=-x*s+z*c;put(X,Y,Z,material.color);
+ let puff=this.inflation;z*=1+puff*.16+Math.max(0,this.soft)*.12;let bounce=this.soft<0?-this.soft:0;y-=bounce*8;let X=Math.round(96+x*c+z*s),Y=Math.round(76+y),Z=-x*s+z*c;put(X,Y,Z,material.color);if(previous){let steps=Math.max(1,Math.abs(X-previous.x),Math.abs(Y-previous.y));for(let n=1;n<steps;n++){let t=n/steps;put(Math.round(previous.x+(X-previous.x)*t),Math.round(previous.y+(Y-previous.y)*t),previous.z+(Z-previous.z)*t,t<.5?previous.color:material.color);}}previous={x:X,y:Y,z:Z,color:material.color};
  }}
  // Close only one-cell raster gaps within an existing horizontal layer.
  for(let y=0;y<144;y++)for(let x=1;x<191;x++){let n=y*192+x;if(!out[n*4+3]&&out[(n-1)*4+3]&&out[(n+1)*4+3])put(x,y,Math.min(this.depth[n-1],this.depth[n+1]),Array.from(out.slice((n-1)*4,(n-1)*4+3)));}
