@@ -1,4 +1,4 @@
-const CACHE='teumbyeol-orbit-20261204-newfriends1';
+const CACHE='teumbyeol-orbit-20261204-moonv7';
 const BASE=['./','index.html','style.css','app.js','dream.js?v=dream1','catalog.json','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png','sprites/mochi.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(BASE)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('teumbyeol-orbit-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
