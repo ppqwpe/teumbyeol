@@ -40,3 +40,7 @@ import shutil
 public = base / 'public'
 if public.exists():
     shutil.copytree(public, target, dirs_exist_ok=True)
+
+# Build only the embedded device mode. No server or credentials are published.
+from orbit.embed import install
+install(target)

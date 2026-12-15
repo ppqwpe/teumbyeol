@@ -1,0 +1,26 @@
+@font-face{font-family:Galmuri;src:url('Galmuri11.woff2');font-display:swap}
+body{background:transparent;max-width:640px;color:#fff1d4;padding:16px 18px calc(26px + env(safe-area-inset-bottom));font:14px/1.8 Galmuri,monospace}
+:root{background:#10132a radial-gradient(ellipse at 65% 20%,#392757,transparent 65%);min-height:100%}
+body:before{content:'';position:fixed;inset:0;z-index:-1;background-image:radial-gradient(1px 1px at 21px 32px,#fff9 95%,transparent),radial-gradient(1px 1px at 72px 13px,#ffceba 95%,transparent);background-size:97px 91px,119px 139px}
+header{display:none}
+button,select,input,section,details,canvas{border-radius:3px;box-sizing:border-box}
+button,select,input{background:#332e51;color:#f1e9ff;border:1px solid #615980;box-shadow:0 2px #101225;min-height:40px}
+button.on{background:#c6efc8;color:#22233c;border-color:#effad3;box-shadow:inset 0 -3px #83b6a9,0 2px #121022;font-weight:400}
+button:hover{background:#504874;color:white}section,details{background:#1c1b35e8;border:1px solid #575175;box-shadow:0 3px #15132a}
+#app>section:first-child:has(#entry){padding:0;border:none;background:none;box-shadow:none}
+#app canvas{outline:1px solid #726791}h1,h2{font-weight:400;color:#fff1c8;font-size:22px}h2{font-size:17px}b,strong{font-weight:400}
+nav:not([hidden]){display:flex!important;flex-wrap:nowrap;overflow-x:auto;position:sticky;top:0;background:#16152cfa;padding:6px 0;z-index:2;gap:12px;scrollbar-width:thin}
+nav button{flex:none;min-width:48px;border:none;background:none;box-shadow:none;font-size:13px}
+#orbit{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+#orbit button{font-size:13px;padding:6px 10px}
+#orbit small{font-size:12px}
+.lead{margin-top:10px}
+#entry{background:#201d38c9;padding:8px 12px 12px;border:1px solid #565075}
+#entry label{font-size:13px}
+#entry select{max-width:54%;font-size:13px}
+#entry p,footer{font-size:12px;color:#c8c1e7}
+#app .row{gap:5px}
+@media(max-width:400px){body{padding:10px 12px 28px}button{padding:8px 9px}h1{font-size:20px}#entry label{font-size:12px}}
+nav:not([hidden]){display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;padding:3px;background:#17162e;border:1px solid #524b72}
+nav button{min-width:0;margin:0;padding:4px 1px;font-size:12px;color:#d5cfee}
+nav button:hover,nav button:focus-visible,nav button[aria-current]{background:#353452;color:#c6efc8}
