@@ -1,0 +1,10 @@
+*.sqlite*
+.env*
+__pycache__/
+.venv/
+Orbit.html
+*.xcodeproj/
+
+.venv
+__pycache__
+*.sqlite*

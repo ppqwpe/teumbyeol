@@ -1,0 +1,39 @@
+name: Teumbyeol
+options:
+  deploymentTarget:
+    iOS: "16.0"
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    TARGETED_DEVICE_FAMILY: "1,2"
+    CODE_SIGN_STYLE: Automatic
+    APP_GROUP: group.com.teumbyeol.orbit
+    GENERATE_INFOPLIST_FILE: YES
+targets:
+  Teumbyeol:
+    type: application
+    platform: iOS
+    sources:
+      - App.swift
+      - Shared.swift
+      - path: Orbit.html
+        buildPhase: resources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.teumbyeol.orbit
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
+        CODE_SIGN_ENTITLEMENTS: Shared.entitlements
+    dependencies:
+      - target: TeumbyeolWidget
+  TeumbyeolWidget:
+    type: app-extension
+    platform: iOS
+    sources: [Widget.swift, Shared.swift]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.teumbyeol.orbit.widget
+        APPLICATION_EXTENSION_API_ONLY: YES
+        CODE_SIGN_ENTITLEMENTS: Shared.entitlements
+        INFOPLIST_FILE: Widget.plist
+        SKIP_INSTALL: YES

@@ -1,0 +1,17 @@
+services:
+  orbit:
+    build: .
+    environment:
+      TB_ORIGIN: https://${ORBIT_DOMAIN:?Set ORBIT_DOMAIN}
+    volumes: [world:/data]
+    restart: unless-stopped
+  gateway:
+    image: caddy:2-alpine
+    environment:
+      ORBIT_DOMAIN: ${ORBIT_DOMAIN:?Set ORBIT_DOMAIN}
+    ports: ["80:80", "443:443"]
+    volumes: ["./Caddyfile:/etc/caddy/Caddyfile:ro", "tls:/data"]
+    restart: unless-stopped
+volumes:
+  world:
+  tls:
