@@ -39,3 +39,11 @@ body,button,a,input,select,.brand b,.brand span,.dock span,.place,dialog,.hint,.
 .observatory[open]{width:100vw;height:calc(100dvh - env(safe-area-inset-top));margin:auto auto 0;border:0;border-radius:0}
 #routes[open]{height:auto;width:95vw;margin:auto}
 }
+
+.observatory iframe[hidden]{display:none!important}
+.observatory .trails{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));flex:none;background:#16152c;gap:3px;padding:4px;border-bottom:1px solid #4d4868}
+.trails button{padding:0 1px;min-width:0;min-height:42px;font:14px Galmuri,monospace;color:#dcd5fa;background:#25223e;border:1px solid #484260;border-radius:3px;cursor:pointer}
+.trails button[aria-pressed=true]{background:#baf0ce;color:#1a1b39;box-shadow:inset 0 -3px #85bca9}
+.trails button:focus-visible{outline:2px solid #ffc681;outline-offset:-2px}
+@media(max-width:500px){.trails button{font-size:clamp(10px,3vw,13px)}.observatory header{padding:3px 10px;font-size:14px}}
+@media(max-height:500px) and (min-width:550px){.observatory:not(#routes)[open]{display:grid;grid-template-columns:100px 1fr;grid-template-rows:1fr auto;height:100dvh;width:100vw}.observatory:not(#routes) header{grid-area:2/1;padding:0;justify-content:center}.observatory:not(#routes) header span{display:none}.observatory .trails{grid-area:1/1;grid-template-columns:1fr}.observatory iframe{height:100%;grid-area:1/2/3/3}}

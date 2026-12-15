@@ -40,33 +40,127 @@
     }
     routes.showModal()
   }
-  async function visit(walk){
-    const frame=document.createElement('iframe')
-    frame.title=walk?'꿈의 궤도 산책':'내 마을'
-    shell.classList.toggle('walk',walk);shell.querySelector('span').textContent=frame.title
-    shell.append(frame);shell.showModal()
-    frame.onload=()=>{
-      const doc=frame.contentDocument
-      if(!doc)return
-      doc.addEventListener('keydown',e=>{if(e.key==='Escape')shell.close()})
-      if(!walk && doc.querySelector('#app')){
-        const nav=doc.querySelector('nav')
-        nav.addEventListener('click',e=>{
-          if(!e.target.closest('button'))return
-          nav.querySelector('[aria-current]')?.removeAttribute('aria-current')
-          e.target.closest('button').setAttribute('aria-current','page')
-          frame.contentWindow.scrollTo(0,0)
-        })
-      }
-      if(walk)doc.querySelector('a[href="../"]')?.addEventListener('click',e=>{e.preventDefault();shell.close()})
-    }
-    if(walk){frame.src='walk/';return}
+  const bar=document.createElement('div')
+  bar.className='trails'
+  bar.setAttribute('role','group')
+  bar.setAttribute('aria-label','산책과 마을')
+  shell.querySelector('header').after(bar)
+  const title=shell.querySelector('header span')
+  const modes={play:'모찌 산책',letters:'별빛 편지',map:'횡단선',notes:'수첩',home:'내 마을'}
+  let play,home,active,ready
+  const dateKey='teumbyeol.walk.days'
+  function walkDays(){
     try{
-      const response=await fetch('habitat.txt?v=15')
-      if(!response.ok)throw Error()
-      frame.srcdoc=await response.text()
-    }catch{shell.querySelector('span').textContent='마을 연결이 잠시 끊겼어. 다시 열어 줘.'}
+      const days=JSON.parse(localStorage.getItem(dateKey)||'[]')
+      return Array.isArray(days)?days.filter(x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)):[]
+    }catch{return []}
   }
-  village.onclick=()=>visit(false)
-  $('.walk-link').onclick=e=>{e.preventDefault();visit(true)}
+  function recordDay(){
+    const today=new Date(Date.now()+32400000).toISOString().slice(0,10)
+    const dates=walkDays()
+    if(!dates.includes(today)){
+      try{localStorage.setItem(dateKey,JSON.stringify([today,...dates].slice(0,3660)))}catch{}
+    }
+  }
+  function select(mode){
+    active=mode
+    for(const b of bar.children)b.setAttribute('aria-pressed',String(b.dataset.mode===mode))
+    title.textContent={play:'꿈의 궤도',letters:'여섯 조각의 편지',map:'틈별 횡단선',notes:'산책 수첩',home:'내 마을'}[mode]
+    shell.classList.toggle('walk',mode==='play')
+    if(play)play.hidden=mode!=='play'
+    if(home)home.hidden=mode==='play'
+  }
+  function makeFrame(label){
+    const frame=document.createElement('iframe')
+    frame.title=label
+    frame.addEventListener('load',()=>{
+      const doc=frame.contentDocument
+      doc?.addEventListener('keydown',e=>{if(e.key==='Escape')shell.close()})
+    })
+    return frame
+  }
+  function enterWalk(){
+    if(!play){
+      const frame=play=makeFrame('모찌와 산책하기')
+      frame.onload=()=>{
+        const doc=frame.contentDocument
+        if(!doc||frame!==play)return
+        doc.querySelector('a[href="../"]')?.addEventListener('click',e=>{e.preventDefault();shell.close()})
+        let origin
+        doc.addEventListener('pointerdown',e=>{
+          if(active==='play'&&!e.target.closest('button,a,input,select'))origin=[e.clientX,e.clientY]
+        },true)
+        doc.addEventListener('pointermove',e=>{
+          if(origin&&active==='play'&&Math.hypot(e.clientX-origin[0],e.clientY-origin[1])>8){
+            origin=null
+            recordDay()
+          }
+        },true)
+        for(const type of ['pointercancel','pointerup'])doc.addEventListener(type,()=>{origin=null},true)
+        doc.addEventListener('keydown',e=>{
+          if(/^(Arrow(Left|Right|Down|Up)|[wasd])$/i.test(e.key)&&active==='play')recordDay()
+        })
+        if(active==='play')frame.focus()
+      }
+      frame.src='walk/'
+      shell.append(frame)
+    }
+    select('play')
+    play.focus()
+    play.contentWindow?.dispatchEvent(new Event('resize'))
+  }
+  async function mount(frame){
+    const response=await fetch('habitat.txt?v=17')
+    if(!response.ok)throw Error()
+    const html=await response.text()
+    if(frame!==home)return
+    await new Promise((resolve,reject)=>{
+      frame.onload=()=>frame.openPanel?resolve():reject(Error('panel'))
+      frame.srcdoc=html
+      shell.append(frame)
+    })
+  }
+  async function visit(mode){
+    if(!shell.open)shell.showModal()
+    if(mode==='play'){enterWalk();return}
+    select(mode)
+    if(!home){
+      home=makeFrame('마을과 산책 수첩')
+      home.dataset.orbitPanel='village'
+      home.walkDays=walkDays
+      home.addEventListener('trail-view',e=>{
+        if(e.target!==home||active==='play'||!home.dataset.started)return
+        if(e.detail==='play')enterWalk()
+        else if(Object.hasOwn(modes,e.detail))select(e.detail)
+      })
+      ready=mount(home)
+    }
+    const frame=home
+    if(!frame.openPanel)title.textContent='별길을 여는 중…'
+    try{
+      await ready
+      if(frame!==home||active!==mode||!shell.open)return
+      frame.dataset.started='yes'
+      select(mode)
+      frame.openPanel(mode)
+      frame.focus()
+    }catch{
+      if(frame!==home)return
+      frame.remove();home=null
+      if(active!=='play')title.textContent='메뉴를 다시 눌러 줘'
+    }
+  }
+  for(const [mode,label] of Object.entries(modes)){
+    const b=document.createElement('button')
+    b.textContent=label
+    b.dataset.mode=mode
+    b.onclick=()=>visit(mode)
+    bar.append(b)
+  }
+  shell.addEventListener('close',()=>{
+    play?.remove();home?.remove()
+    ready=home=play=active=null
+  })
+  village.onclick=()=>visit('home')
+  $('.walk-link').onclick=e=>{e.preventDefault();visit('play')}
 })()

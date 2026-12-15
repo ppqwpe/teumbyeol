@@ -24,3 +24,5 @@ nav button{flex:none;min-width:48px;border:none;background:none;box-shadow:none;
 nav:not([hidden]){display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;padding:3px;background:#17162e;border:1px solid #524b72}
 nav button{min-width:0;margin:0;padding:4px 1px;font-size:12px;color:#d5cfee}
 nav button:hover,nav button:focus-visible,nav button[aria-current]{background:#353452;color:#c6efc8}
+
+#trialNote{display:block;color:#f2d69f;margin-bottom:8px}#field,#trail{display:block;margin:auto;max-height:54dvh;width:auto;max-width:100%;image-rendering:pixelated}#field{width:min(100%,60.75dvh)}#trail{width:min(100%,78dvh)}#entries section{margin-bottom:12px}#entries p{color:#d0cce9}#entries b{color:#ffe6a8}
