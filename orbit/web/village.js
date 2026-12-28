@@ -65,12 +65,21 @@ function localWorld() {
       outgoing: [],
       mail: [],
     });
+  // Keep the first encounter per region even after the rolling diary expires.
+  w.shelters ??= {};
+  const habitat = [0,3,2,1,4,5][p.s[26] ?? p.r];
   let start = w.moments[0]?.[0] ?? slot - 1;
   for (let t = Math.max(start + 1, slot - 719); t <= slot; t++) {
     let [loc, e, q] = w.life,
       rest = e <= 0 || [2, 3, 4].includes((t + 9) % 24);
     loc = rest ? p.r : q ? q - 1 : (loc + 1 + (p.s[t % 24] % 5)) % 6;
     let sky = (Math.floor(t / 6) + loc * 3) % 4;
+    const weatherAt = region => (Math.floor(t / 6) + region * 3) % 4;
+    if (!rest && !q && weatherAt(loc) === 0 && !w.shelters[loc]) {
+      const known = Object.keys(w.shelters).map(Number).find(i => weatherAt(i) === 0);
+      if (known !== undefined) loc = known;
+    }
+    sky = weatherAt(loc);
     let item = rest ? null : loc;
     let text = rest
       ? "꿈에서 깨어나지 않으려고 이불을 한 번 더 덮었다."
@@ -80,12 +89,17 @@ function localWorld() {
           "돌멩이를 세워 집으로 가는 길을 표시했다.",
           "늦게 올 친구를 위해 의자를 놓았다.",
         ][p.s[13] % 4];
+    if (!rest && sky === 0) {
+      const shelter = w.shelters[loc] ??= {first:t,visits:0};
+      text = shelter.visits++ ? "왹구리가 그날 비를 피한 잎을 다시 펼쳐 뒀다. 옆자리도 말라 있었다." :
+        "별비가 쏟아졌다. 왹구리와 큰 잎 한 장을 나눠 썼다.";
+    }
     w.moments.unshift([t, loc, sky, text, item]);
     if (item !== null) {
       w.inventory[item] = (w.inventory[item] || 0) + 1;
       if (!w.discovered.includes(item)) w.discovered.push(item);
     }
-    w.life = [loc, rest ? Math.min(6, e + 3) : e - 1, rest ? q : 0];
+    w.life = [loc, rest ? Math.min(6, e + 3) : e - (loc === habitat && t % 2 === 0 ? 0 : 1), rest ? q : 0];
   }
   w.moments = w.moments.slice(0, 72);
   save();
@@ -790,6 +804,8 @@ function showHome() {
     p.name +
     '</h1></div><canvas width=240 height=144></canvas><div class=row><button class=on onclick="walk()">산책하기 →</button><button onclick="decorate()">방 꾸미기</button><button onclick="phone()">프사·배경</button></div><section><b>방금 도착한 소식</b>' +
     timeline6(1) +
+    (w.shelters && Object.keys(w.shelters).length ? '<details><summary>왹구리와 비를 피한 곳</summary>' +
+      Object.entries(w.shelters).map(([i,m])=>'<p>'+R[i].name+' · '+m.visits+'번 · 처음 '+stamp(m.first*3600)+'</p>').join("")+'</details>' : "") +
     '<button onclick="journal()">일지 펼치기</button><button onclick="change(\'read\')">새로고침</button></section><section><b>다음 산책지를 알려 줄래?</b><p>남은 기운　' +
     "◆".repeat(energy) +
     "◇".repeat(6 - energy) +
@@ -805,8 +821,8 @@ function showHome() {
     (demo
       ? '<button onclick="closeDemo()">체험 마치기</button>'
       : offline
-        ? '<button onclick="seeDemo()">체험 마을</button>'
-        : '<button onclick="leave()">로그아웃</button>') +
+        ? '<button onclick="checkpointMenu()">기억 보관함</button><button onclick="seeDemo()">체험 마을</button>'
+        : '<button onclick="accountSettings()">암호 변경</button><button onclick="leave()">로그아웃</button>') +
     "</div>";
   paintRoom(A.querySelector("canvas"), w.room);
   sky(me, A.querySelector("details canvas"));

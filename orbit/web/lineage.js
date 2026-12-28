@@ -170,7 +170,7 @@ function render5() {
           "</td></tr>",
       )
       .join("") +
-    "</table><small>숫자는 모양의 종류야. 종족 이름을 누르면 새 가족이 나와.</small></section><details><summary>계보 기록 " +
+    "</table><p>부모 A와 같은 형질 "+z.d.filter((v,i)=>v===parents5[0].d[i]).length+"개 · 부모 B와 같은 형질 "+z.d.filter((v,i)=>v===parents5[1].d[i]).length+"개</p><small>두 부모에게 공통인 형질은 양쪽에 포함돼. 연구실 자손은 내 친구를 바꾸지 않아.</small><br><small>숫자는 모양의 종류야. 종족 이름을 누르면 새 가족이 나와.</small></section><details><summary>계보 기록 " +
     history5.length +
     "건 · 다시 보기</summary>" +
     history5

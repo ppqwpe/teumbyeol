@@ -90,6 +90,24 @@ def handle(op, d, tok):
     n, exp = sessions.get(tok, ("", 0))
     if now >= exp:
         return {"login": True}
+    if op == "rotate":
+        current, new = d["current"], d["replacement"]
+        if not isinstance(current, str) or not isinstance(new, str) or not (
+            8 <= len(current) <= 128 and 10 <= len(new) <= 128 and current != new
+        ):
+            raise ValueError("기존 암호와 다른 10~128자 암호를 입력해 줘.")
+        salt, stored = first("select salt,pw from users where alias=?", n)
+        if not hmac.compare_digest(
+            stored, hashlib.scrypt(current.encode(), salt=salt, n=16384, r=8, p=1)
+        ):
+            raise ValueError("현재 암호를 확인해 줘.")
+        salt = secrets.token_bytes(16)
+        pw = hashlib.scrypt(new.encode(), salt=salt, n=16384, r=8, p=1)
+        db.execute("update users set salt=?,pw=? where alias=?", (salt, pw, n))
+        for key, (owner, _) in list(sessions.items()):
+            if owner == n:
+                sessions.pop(key, None)
+        return {"rotated": True}
     uid, s, name, r, progress, rev = first(
         "select * from (select id,genome,name,home,progress,rev from beings where owner=?)",
         n,

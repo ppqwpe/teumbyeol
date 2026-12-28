@@ -48,7 +48,7 @@ class PocketWorld {
       xp: 0,
       mementos: [],
     };
-    this.state.today = dayNumber();
+    this.refresh();
     p.patterns ??= [
       [
         1,
@@ -59,14 +59,33 @@ class PocketWorld {
       ],
     ];
   }
+  refresh() {
+    const s = this.state;
+    s.today = dayNumber();
+    s.shifts = (s.shifts ?? []).filter(([day]) => day >= s.today - 6 && day <= s.today);
+    const counts = [0, 0, 0, 0];
+    for (const [,job] of s.shifts) counts[job]++;
+    s.festival = s.shifts.length < 3 ? "준비 중" :
+      ["씨앗 교환일", "이야기 낭독회", "밤길 행진", "편지 축제"][counts.indexOf(Math.max(...counts))];
+    const best = Math.max(...s.practice);
+    if (best >= 3) s.personality = ["꼼꼼함", "사색적", "모험심", "다정함"][s.practice.indexOf(best)];
+    const score = s.xp + s.stamps.length + Math.max(0, Math.min(7, s.today - s.born));
+    s.stage = score >= 20 ? "별지기" : score >= 6 ? "산책꾼" : "새싹";
+    const hour = (Math.floor(Date.now()/3600000)+9)%24;
+    const [place,energy] = this.p.world?.life ?? [this.p.r,5];
+    s.mood = energy === 0 ? "졸림" : s.fed === s.today ? "든든함" :
+      place === s.habitat || (hour - s.active + 24)%24 < 4 ? "신남" : "호기심";
+  }
   perform(op, d) {
+    this.refresh();
     const s = this.state,
       p = this.p,
       remember = (text) => s.mementos.unshift([Date.now() / 1000, text]);
     if (op === "feed" && s.fed !== s.today) {
       s.fed = s.today;
       s.xp += s.kind === d.food ? 2 : 1;
-      s.close++;
+      s.close += s.kind === d.food ? 2 : 1;
+      if(p.world) p.world.life[1] = Math.min(6,p.world.life[1]+2);
       s.mood = "든든함";
       remember(foods[d.food] + " 간식을 먹었어.");
     }
@@ -76,14 +95,17 @@ class PocketWorld {
       s.xp++;
       s.practice[d.job]++;
       remember(trades[d.job] + "의 하루를 마쳤어.");
-      if (s.practice[d.job] >= 3) {
-        s.personality = ["꼼꼼함", "사색적", "모험심", "다정함"][d.job];
-        s.festival = ["씨앗 교환일", "이야기 낭독회", "밤길 행진", "편지 축제"][
-          d.job
-        ];
-      }
+      s.job = d.job;
+      s.shifts.push([s.today,d.job]);
     }
-    if (op === "travel")
+    if (op === "travel") {
+      if (!Array.isArray(d.route) || !d.route.length || d.route.length > 64) throw Error("1~64칸을 걸어 줘.");
+      let [x,y] = s.position;
+      for (const step of d.route) {
+        if (!Number.isInteger(step) || !trailSteps[step]) throw Error("방향을 확인해 줘.");
+        x += trailSteps[step][0]; y += trailSteps[step][1];
+        if (x<0 || x>=52 || y<0 || y>=36) throw Error("지도 밖으로 나갈 수 없어.");
+      }
       for (let step of d.route) {
         s.position = s.position.map((v, i) => v + trailSteps[step][i]);
         let n = landmarks.findIndex(
@@ -95,6 +117,9 @@ class PocketWorld {
           remember(R[n].name + " · 별 조각 +2");
         }
       }
+      const distances = landmarks.map(([a,b])=>(a-x)**2+(b-y)**2);
+      if(p.world) p.world.life[2] = 1 + distances.indexOf(Math.min(...distances));
+    }
     if (op === "publish") {
       if (
         p.patterns.some((x) => x[1] === d.pixels) ||
@@ -117,8 +142,8 @@ class PocketWorld {
       pat[4] = true;
     }
     if (op === "wear") s.badge = d.id;
-    let score = s.xp + s.stamps.length + Math.min(7, s.today - s.born);
-    s.stage = score >= 20 ? "별지기" : score >= 6 ? "산책꾼" : "새싹";
+    this.refresh();
+    s.mementos.length = Math.min(s.mementos.length, 72);
     save();
   }
 }
@@ -527,6 +552,10 @@ class OrbitHub {
     else
       for (let b of nav.children)
         if (b.dataset.ko) b.textContent = b.dataset.ko;
+    this.syncWidget();
+  }
+  syncWidget() {
+    const s = me.companion;
     if (!demo)
       window.webkit?.messageHandlers?.resident?.postMessage({
         name: me.name,
@@ -542,6 +571,7 @@ class OrbitHub {
       await queue;
       if (offline || demo) this.local.perform(op, d);
       else me = await api(op, d);
+      this.syncWidget();
       done();
     } catch (e) {
       alert(e.message);
@@ -572,6 +602,7 @@ class OrbitHub {
     );
   }
   care() {
+    if(offline || demo) this.local.refresh();
     let l = this.l,
       p = me.companion,
       foodEN = [
@@ -648,6 +679,11 @@ class OrbitHub {
         .map(([t, x]) => "<article>" + stamp(t) + "　" + x + "</article>")
         .join("") +
       "</section>";
+    const nextDay = (dayNumber()+1)*86400000-32400000;
+    clearTimeout(this.dayTimer);
+    if (offline || demo) this.dayTimer = setTimeout(()=>{
+      if (by("feed") && me?.companion === p) this.care();
+    }, nextDay - Date.now() + 100);
     by("feed").onclick = () =>
       this.run("feed", { food: +by("snack").value }, () => this.care());
     by("work").onclick = () =>

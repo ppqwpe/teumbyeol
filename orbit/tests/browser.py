@@ -77,6 +77,13 @@ try:
         E("shelf(false)")
         assert E("archiveRev") == 1
         E("showHome();studio();journal();town();library6();walk();showHome()")
+        p.click('[onclick="accountSettings()"]')
+        p.fill('[name=current]', 'testpassword')
+        p.fill('[name=replacement]', 'changed-password-18')
+        p.fill('[name=repeat]', 'changed-password-18')
+        p.click('#credentials button.on')
+        p.wait_for_selector('[name=n]')
+        assert E('me === null && !token')
         assert not errors, errors
         print("PASS browser, two accounts, work, map, trade, room, family")
 finally:

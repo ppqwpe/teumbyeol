@@ -6,6 +6,7 @@ import os
 from collections import defaultdict, deque
 from pathlib import Path
 from time import monotonic
+from threading import Lock
 
 from build import bundle
 
@@ -13,8 +14,13 @@ from build import bundle
 class Attempts:
     def __init__(self):
         self.recent = defaultdict(deque)
+        self.lock = Lock()
 
     def allow(self, alias):
+        with self.lock:
+            return self._allow(alias)
+
+    def _allow(self, alias):
         now = monotonic()
         if len(self.recent) > 256:
             self.recent = defaultdict(
@@ -89,6 +95,10 @@ class Gateway:
             d = json.loads(env["wsgi.input"].read(size))
             if not isinstance(d, dict):
                 raise TypeError()
+            if path == "/rotate" and not self.limiter.allow(
+                ("rotate", env.get("HTTP_AUTHORIZATION"))
+            ):
+                return reply("429 Too Many Requests", dict(error="잠시 후 다시 시도해 줘."))
             if path in ("/join", "/login") and not self.limiter.allow(
                 str(d.get("alias"))[:16]
             ):

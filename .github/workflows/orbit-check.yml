@@ -20,8 +20,23 @@ jobs:
           cd orbit
           python3 -m pip install -r requirements.txt
           python3 -m unittest discover -s tests -v
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - run: |
+          python3 extract-site.py
+          cd orbit
+          python3 -m pip install -r requirements.txt playwright
+          python3 -m playwright install --with-deps chromium webkit
+          python3 build.py
+          python3 tests/browser.py
+          python3 tests/pages.py
   iphone:
-    runs-on: macos-15
+    runs-on: macos-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v6

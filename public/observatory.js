@@ -110,7 +110,7 @@
     play.contentWindow?.dispatchEvent(new Event('resize'))
   }
   async function mount(frame){
-    const response=await fetch('habitat.txt?v=17')
+    const response=await fetch('habitat.txt?v=18')
     if(!response.ok)throw Error()
     const html=await response.text()
     if(frame!==home)return

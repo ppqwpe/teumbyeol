@@ -30,6 +30,22 @@ class OrbitTest(unittest.TestCase):
     def call(self, op, who=None, **data):
         return server.dispatch(op, data, (who or self.owner)["token"])
 
+    def test_rotate(self):
+        account = dict(alias="새"+os.urandom(4).hex(), password=os.urandom(9).hex(), answers=[0,0,1])
+        first = server.dispatch("join", account, None)
+        other_device = server.dispatch("login", account, None)
+        new = os.urandom(9).hex()
+        with self.assertRaises(ValueError):
+            self.call("rotate", first, current="not-my-password", replacement=new)
+        self.assertTrue(self.call("rotate", first, current=account["password"], replacement=new)["rotated"])
+        for device in (first, other_device):
+            self.assertTrue(self.call("read", device)["login"])
+        self.assertEqual(self.call("read")["id"], self.owner["id"])
+        with self.assertRaises(ValueError):
+            server.dispatch("login", account, None)
+        account["password"] = new
+        self.assertEqual(server.dispatch("login", account, None)["id"], first["id"])
+
     def test_transaction(self):
         item = self.call("publish", pixels="01234567".replace("67", "12") * 8, price=8)[
             "patterns"
