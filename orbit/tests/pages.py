@@ -1,4 +1,5 @@
 """Serve only the assembled public site on loopback."""
+import os
 import http.server
 import threading
 from functools import partial
@@ -10,13 +11,14 @@ handler = partial(http.server.SimpleHTTPRequestHandler, directory=str(site))
 server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
 threading.Thread(target=server.serve_forever, daemon=True).start()
 with sync_playwright() as pw:
-    for engine in [pw.chromium, pw.webkit]:
-        browser = engine.launch()
+    for engine in ([pw.chromium] if os.getenv("TB_PUBLIC") else [pw.chromium, pw.webkit]):
+        browser = engine.launch(executable_path=os.getenv("TB_BROWSER"))
         p = browser.new_page(viewport={"width":390,"height":844},has_touch=True,is_mobile=True)
         p.set_default_timeout(12000)
         errors = []
         p.on("pageerror",lambda e: errors.append(str(e)))
-        p.goto(f"http://127.0.0.1:{server.server_port}/")
+        p.goto(os.getenv("TB_PUBLIC",f"http://127.0.0.1:{server.server_port}/")+"?v=18")
+        assert p.locator('script[src="observatory.js?v=18"]').count() == 1
         p.wait_for_function("window.orbitSnapshot?.count===315")
         p.tap(".walk-link")
         p.wait_for_selector("iframe[src='walk/']")
