@@ -21,8 +21,11 @@ struct TeumbyeolWidget: Widget {
             let value = entry.snapshot
             let card = VStack(alignment: .leading, spacing: 6) {
                 Label(value.name, systemImage: "moon.stars.fill").font(.headline)
-                Text(value.mood)
+                Text(value.mood).lineLimit(1)
                 Text("\(value.stage)  ·  ✦ \(value.stars)").font(.caption)
+                if let date = ResidentSnapshot.defaults?.object(forKey: "observed") as? Date {
+                    Text(date, style: .relative).font(.caption2).foregroundStyle(.secondary)
+                }
             }
             if #available(iOS 17.0, *) {
                 card.containerBackground(.indigo.gradient, for: .widget)

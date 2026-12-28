@@ -6,6 +6,7 @@ import UserNotifications
 @main
 struct TeumbyeolApp: App {
     @State private var message = ""
+    @State private var pending = false
     var body: some Scene {
         WindowGroup {
             VStack(spacing: 0) {
@@ -15,16 +16,22 @@ struct TeumbyeolApp: App {
                     Spacer()
                     Button("알림 끄기") {
                         UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: ["evening"])
+                        UNUserNotificationCenter.current().removeDeliveredNotifications(withIdentifiers: ["evening"])
                         message = "알림을 껐어."
                     }
-                }.padding()
+                }.padding().disabled(pending)
+                if ResidentSnapshot.defaults == nil {
+                    Text("위젯 연결을 확인해 줘. 앱 안의 기록은 계속 쓸 수 있어.").font(.caption)
+                }
                 if !message.isEmpty { Text(message).font(.caption) }
             }.preferredColorScheme(.dark)
         }
     }
 
     private func reminder() {
+        pending = true
         Task { @MainActor in
+            defer { pending = false }
             do {
                 let center = UNUserNotificationCenter.current()
                 guard try await center.requestAuthorization(options: [.alert, .sound]) else {
@@ -67,21 +74,27 @@ struct Observatory: UIViewRepresentable {
         func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction,
                      decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
             guard let url = action.request.url else { decisionHandler(.cancel); return }
-            let trusted = url.isFileURL && Observatory.endpoint == nil ||
-                (url.scheme == "https" && url.host == Observatory.endpoint?.host && url.port == Observatory.endpoint?.port)
+            let trusted = Self.accepts(url)
             decisionHandler(trusted ? .allow : .cancel)
         }
+        private static func accepts(_ url: URL) -> Bool {
+            if url.isFileURL {
+                return Observatory.endpoint == nil && url.standardizedFileURL == Bundle.main.url(forResource: "Orbit", withExtension: "html")?.standardizedFileURL
+            }
+            return Observatory.endpoint != nil &&
+                (url.scheme == "https" && url.host == Observatory.endpoint?.host && url.port == Observatory.endpoint?.port)
+        }
         func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
-            guard message.frameInfo.isMainFrame else { return }
+            guard message.frameInfo.isMainFrame, let url = message.webView?.url, Self.accepts(url) else { return }
             if message.body as? String == "clear" {
-                ResidentSnapshot.defaults?.removeObject(forKey: "resident")
+                guard ResidentSnapshot.update(nil) else { return }
             } else {
                 guard JSONSerialization.isValidJSONObject(message.body),
                       let data = try? JSONSerialization.data(withJSONObject: message.body),
-                      (try? JSONDecoder().decode(ResidentSnapshot.self, from: data)) != nil else { return }
-                ResidentSnapshot.defaults?.set(data, forKey: "resident")
+                      let snapshot = try? JSONDecoder().decode(ResidentSnapshot.self, from: data),
+                      ResidentSnapshot.update(snapshot) else { return }
             }
-            WidgetCenter.shared.reloadAllTimelines()
+            WidgetCenter.shared.reloadTimelines(ofKind: "TeumbyeolResident")
         }
     }
 }

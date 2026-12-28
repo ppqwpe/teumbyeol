@@ -8,11 +8,18 @@ settings:
     TARGETED_DEVICE_FAMILY: "1,2"
     CODE_SIGN_STYLE: Automatic
     APP_GROUP: group.com.teumbyeol.orbit
-    GENERATE_INFOPLIST_FILE: YES
+    GENERATE_INFOPLIST_FILE: NO
 targets:
   Teumbyeol:
     type: application
     platform: iOS
+    info:
+      path: App.plist
+      properties:
+        OrbitGroup: $(APP_GROUP)
+        UILaunchScreen: {}
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
     sources:
       - App.swift
       - Shared.swift
@@ -21,14 +28,18 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.teumbyeol.orbit
-        INFOPLIST_KEY_UILaunchScreen_Generation: YES
-        INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
         CODE_SIGN_ENTITLEMENTS: Shared.entitlements
     dependencies:
       - target: TeumbyeolWidget
   TeumbyeolWidget:
     type: app-extension
     platform: iOS
+    info:
+      path: Widget.plist
+      properties:
+        OrbitGroup: $(APP_GROUP)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
     sources: [Widget.swift, Shared.swift]
     settings:
       base:
