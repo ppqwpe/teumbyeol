@@ -15,6 +15,8 @@ jobs:
           persist-credentials: false
       - run: python3 extract-site.py
       - run: node orbit/tests/trails.mjs
+      - run: node orbit/tests/life.mjs
+      - run: swiftc -frontend -parse orbit/ios/App.swift orbit/ios/Shared.swift orbit/ios/Widget.swift
       - run: node orbit/tests/silhouettes.mjs
       - run: |
           cd orbit
@@ -36,6 +38,7 @@ jobs:
           python3 tests/browser.py
           python3 tests/pages.py
   iphone:
+    if: github.event_name == 'workflow_dispatch'
     runs-on: macos-latest
     timeout-minutes: 15
     steps:

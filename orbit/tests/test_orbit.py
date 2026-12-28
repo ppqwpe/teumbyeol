@@ -46,6 +46,23 @@ class OrbitTest(unittest.TestCase):
         account["password"] = new
         self.assertEqual(server.dispatch("login", account, None)["id"], first["id"])
 
+    def test_backup_and_restore(self):
+        import sqlite3
+        import tempfile
+        from backup import copy
+        with tempfile.TemporaryDirectory() as directory:
+            original = Path(directory) / "sample.sqlite"
+            target = Path(directory) / "restored.sqlite"
+            with sqlite3.connect(original) as snapshot:
+                server.db.backup(snapshot)
+            copy(original, target)
+            with self.assertRaises(FileExistsError):
+                copy(original, target)
+            with sqlite3.connect(target) as restored:
+                genome = restored.execute("select genome from beings where id=?", (self.owner["id"],)).fetchone()[0]
+                self.assertEqual(genome, server.first("select genome from beings where id=?", self.owner["id"])[0])
+                self.assertEqual(restored.execute("pragma integrity_check").fetchone()[0], "ok")
+
     def test_transaction(self):
         item = self.call("publish", pixels="01234567".replace("67", "12") * 8, price=8)[
             "patterns"

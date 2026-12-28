@@ -11,7 +11,6 @@ for(let family=0;family<6;family++){
  for(let i=0;i<65536;i++){
    if(!(bits[8192*family+(i>>3)]&(1<<(i&7))))continue;
    total++;
-   if(checked>=8500)continue;
    checked++;
    const genes=unpack5(i).concat(0,0);
    const pixels=new Uint8Array(4080);

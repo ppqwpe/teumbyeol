@@ -1,6 +1,23 @@
 # 틈별 · 궤도 마을 | Orbit Village
 
-세계관 07–14를 한 계정에서 잇는 개발판. 기존 GitHub Pages 도감과 산책 게임 배포에는 관여하지 않는다. 원래 도감 313개 설명과 이웃 도트를 포함한다. 종족명과 사건, 세계 규칙은 창작 제안이다.
+공개 GitHub Pages는 저장소 루트의 extract-site.py와 orbit/embed.py로 도감 315명과 기기판을 연결한다. Orbit.html 독립판에는 313명 설명이 들어 있다. Python 계정 서버는 별도로 실행한다. 종족명과 사건, 세계 규칙은 창작 제안이다.
+
+## v18 인계
+
+공개판은 내 별 하단의 기억 보관함에서 현재 주민을 하나의 보관본으로 저장한다. 복원하면 이후 진행이 바뀐다. 보관함은 현재 브라우저 전용이며 계보·찜·모찌 산책 날짜는 제외한다. 사이트 데이터를 지우기 전에는 별도 백업이 필요하다.
+
+서버판에서 암호 변경을 선택하면 현재 암호와 새 암호를 확인하고 같은 계정의 모든 세션을 종료한다. 기기판과 서버판의 저장 데이터는 자동으로 합쳐지지 않는다. 서버는 내부 시험용이다.
+
+저장소 루트에서 다음 검사를 실행한다.
+
+```sh
+python3 extract-site.py
+node orbit/tests/trails.mjs
+node orbit/tests/life.mjs
+node orbit/tests/silhouettes.mjs
+```
+
+아래 개발 환경을 설치한 후 orbit 폴더에서 `.venv/bin/python -m playwright install chromium webkit`과 `.venv/bin/python tests/pages.py`로 공개판도 테스트한다. iOS 절차는 [전용 문서](ios/README.md)를 따른다.
 
 ## 처음 실행하기
 Python 3.10 이상을 사용한다. 아래 명령은 이 README가 있는 orbit 폴더 기준이다.
