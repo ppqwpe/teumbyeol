@@ -68,10 +68,10 @@ def scene(i,t):
         ey=hy+[ -.12,.38,-.15 ][i]
         ex=hx+s*[.65,.77,.63][i]+.08*turn
         z=[.92,.86,.92][i]
-        orb(ex,ey,z,.225,.096*blink,.073,dark,.045*s*beat)
+        orb(ex,ey,z,.224,.081*blink,.073,dark,.045*s*beat)
         orb(hx+s*.86,hy-.37+.25*(i==1),.808,.16,.066,.05,'eeaaa1')
         A=.47*beat if s==1 else .11
-        orb(x+s*.824,-.92+Y+A,.61,.25,.52,.27,body,s*(.36+.72*A))
+        orb(x+s*.824,-.92+Y+A,.66,.25,.52,.27,body,-s*(.36+.72*A))
     if i==2:
         orb(hx+.08*turn,hy-.52,1.045,.53,.155,.27,'be7247')
         orb(hx+.08*turn,hy-.45+.03*beat,1.1,.57,.154,.31,'eaa162')
@@ -81,9 +81,9 @@ def scene(i,t):
         orb(hx+(-.45+.13*a),hy+.57+.082*a,.92-.045*a,.061,.104,.034,shade,-.48)
     # The key travels in depth from the paw to the little visitor.
     role='key'
-    kx=x+.94+.6*beat
-    ky=-.97+Y+1.26*beat+.072*sin(t*TAU/1.5)
-    q=.32*sin(t*TAU/3)+.65*beat
+    kx=x+1.16+.25*beat
+    ky=-.76+Y+1.08*beat+.072*sin(t*TAU/1.5)
+    q=.16*sin(t*TAU/3)-.48*beat
     def uv(a,b):return kx+a*cos(q)-b*sin(q),ky+a*sin(q)+b*cos(q)
     loop(kx,ky,1.38,.224,.224,.058,gold)
     line(*uv(0,-.21),*uv(0,-.8),1.38,.057,gold)
@@ -97,7 +97,7 @@ def scene(i,t):
     # A little star knocks twice, ducks under a leaf, or takes the half-moon home.
     arrive=ease((t-2.4)/1.4)-ease((t-7.75)/1.18)
     sx=3.5-1.66*arrive-.19*(pulse(t,2.85)+pulse(t,3.2)) if i!=1 else -3.6+1.98*arrive
-    sy=.94+.15*sin(t*TAU/1.5) if i==0 else (-1.36+.095*sin(t*TAU/1.5) if i==1 else 1.08+.92*beat+.12*sin(t*TAU/3))
+    sy=.94+.15*sin(t*TAU/1.5) if i==0 else (-1.36+.095*sin(t*TAU/1.5) if i==1 else 1.02+.04*beat+.12*sin(t*TAU/3))
     for j in range(5):
         a=TAU*j/5+.2*sin(t*TAU/3)
         orb(sx+.228*sin(a),sy+.228*cos(a),1.18,.143,.236,.155,'ffd686',-a)
@@ -105,17 +105,21 @@ def scene(i,t):
     for s in (-1,1):orb(sx+s*.095,sy,1.43,.032,.053,.025,dark)
     if i==1:
         role='umbrella'
-        ux=.02-1.51*beat;uy=2.11-1.64*beat
-        line(ux+.44,uy-1.31,ux,uy,.84,.041,'589d66')
-        for s in (-1,1):orb(ux+.37*s,uy,.92,.79,.246,.51,'73c583',s*.07)
-        orb(ux,uy+.26,.9,.057,.17,.07,'588f68',.4)
+        ux=-.2-1.64*beat;uy=2.11-2.04*beat
+        line(ux+.63,uy-1.14,ux,uy,.94,.047,'589d66')
+        for s in (-1,1):orb(ux+.29*s,uy,1.03,.66,.235,.51,'73c583',s*.07)
+        orb(ux,uy+.26,1.05,.057,.17,.07,'588f68',.4)
     if i==2:
         role='moon'
         # Both pieces start together, then one travels towards the window.
         for s in (-1,1):
-            for n in range(27):
-                yy=(n-13)/13
+            for n in range(81):
+                yy=(n-40)/40
                 radius=.58*(max(0,1-yy**2)**.5)
                 ox=1.79*beat if s==1 else 0
-                orb(ox+s*radius*.5,2.45+yy*.58-.48*beat*(s==1),.18,radius*.5+.012,.048,.085,'ffdf94',0,0,.85)
+                orb(ox+s*radius*.5,2.45+yy*.58-.48*beat*(s==1),.18,radius*.5+.009,.075,.085,'ffdf94',0,0,.85)
+    # A short camera push for the answer. Keep the subtitle and sky fixed.
+    scale=1+.063*(ease((t-4.55)/.44)-ease((t-7.65)/1.16))+.024*pulse(t,3.67,.17)
+    for a in shapes:
+        for n in range(1,7):a[n]*=scale
     return shapes
