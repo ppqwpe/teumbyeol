@@ -1,0 +1,36 @@
+name: Teumbyeol film build
+on:
+  push:
+    branches: [art/three-keys-v1]
+    paths: ['shorts/*.py','shorts/*.cpp','.github/workflows/three-keys.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    if: github.ref == 'refs/heads/art/three-keys-v1' && github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: shorts
+    steps:
+      - uses: actions/checkout@v6
+      - name: Install open source build dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends blender ffmpeg espeak-ng fonts-nanum python3-pil python3-numpy
+          g++ -O3 -shared -fPIC clay.cpp -o clay.so
+      - name: Render the episode assets
+        run: |
+          /usr/bin/python3 sound.py
+          /usr/bin/python3 film.py
+          blender -b --factory-startup --python-exit-code 1 -P model.py
+          /usr/bin/python3 check.py
+      - name: Keep verified assets on the film branch only
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f out/*.mp4 out/*.wav out/*.glb out/*.blend out/*.jpg out/*.srt three-keys.zip
+          git commit -m 'Build validated Teumbyeol episodes and character assets'
+          git push origin HEAD:refs/heads/art/three-keys-v1
